@@ -13,7 +13,7 @@ one and six. The previous script URL remains available for cached pages during
 deployment. The original offline download is unchanged.
 
 `controls-update-source.zip` contains the readable controls implementation,
-release patch script and nine regression checks for Training, local versus,
+release patch script and ten regression checks for Training, local versus,
 VS CPU and Arcade. Unpack it beside the six release archives; extract the
 archives into `preview/dancehall-fighters` and place the archives in `upload`
 to reproduce the patch with `python3 maintenance/patch-release.py`.
