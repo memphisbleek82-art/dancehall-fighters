@@ -1,0 +1,52 @@
+name: Deploy Dancehall Fighters
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble hosted game
+        shell: python
+        run: |
+          from pathlib import Path
+          import zipfile
+          target = Path('site').resolve()
+          target.mkdir()
+          parts = sorted(Path('.').glob('game-part-*.zip'))
+          assert len(parts) == 6, 'Expected all six game archives'
+          seen = set()
+          for archive in parts:
+              with zipfile.ZipFile(archive) as bundle:
+                  assert bundle.testzip() is None, f'Corrupt archive: {archive}'
+                  for item in bundle.infolist():
+                      path = (target / item.filename).resolve()
+                      assert path.is_relative_to(target), 'Invalid archive path'
+                      assert item.filename not in seen, 'Duplicate archive path'
+                      seen.add(item.filename)
+                  bundle.extractall(target)
+          assert (target / 'index.html').is_file()
+          print(f'Prepared {len(seen)} game files')
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy game
+        id: deployment
+        uses: actions/deploy-pages@v5
